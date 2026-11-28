@@ -1,20 +1,67 @@
 
-// CHARGE FIT CHAT - 수정 버전
-const CHAT_KEY = "cf_chat_messages";
+// ======================================
+// CHARGE FIT - FIREBASE 실시간 채팅
+// ======================================
 
-// 메시지 불러오기
-function getChatMessages() {
-  const data = getData(CHAT_KEY, []);
-  return Array.isArray(data) ? data : [];
+let chatMessagesCache = [];
+let chatListenerStarted = false;
+
+// Firebase 로그인 및 실시간 채팅 시작
+function startFirebaseChat() {
+  if (chatListenerStarted) return;
+
+  if (typeof firebase === "undefined") {
+    console.error("Firebase 라이브러리가 연결되지 않았습니다.");
+    alert("Firebase 연결을 확인해 주세요.");
+    return;
+  }
+
+  chatListenerStarted = true;
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // 익명 Firebase 로그인
+  auth.onAuthStateChanged(async function(firebaseUser) {
+    try {
+      if (!firebaseUser) {
+        await auth.signInAnonymously();
+        return;
+      }
+
+      console.log("Firebase 채팅 로그인 완료");
+
+      // Firestore 실시간 메시지 감지
+      db.collection("chatMessages")
+        .orderBy("createdAt", "asc")
+        .limitToLast(300)
+        .onSnapshot(function(snapshot) {
+          chatMessagesCache = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+
+          renderChat();
+
+        }, function(error) {
+          console.error("채팅 불러오기 오류:", error);
+          alert("채팅을 불러오지 못했습니다. Firebase 규칙을 확인해 주세요.");
+        });
+
+    } catch (error) {
+      console.error("Firebase 로그인 오류:", error);
+      alert("채팅 서버에 연결하지 못했습니다.");
+    }
+  });
 }
 
-// 채팅 화면 출력
+// 채팅 메시지 화면 출력
 function renderChat() {
   const box = document.getElementById("chatMessages");
   if (!box) return;
 
   const user = getData("cf_user", {}) || {};
-  const messages = getChatMessages();
+  const messages = chatMessagesCache;
 
   box.replaceChildren();
 
@@ -28,8 +75,17 @@ function renderChat() {
 
   messages.forEach(message => {
     const mine =
-      String(message.email || "").toLowerCase() ===
-      String(user.email || "").toLowerCase();
+      (
+        message.uid &&
+        firebase.auth().currentUser &&
+        message.uid === firebase.auth().currentUser.uid
+      ) ||
+      (
+        message.email &&
+        user.email &&
+        String(message.email).toLowerCase() ===
+        String(user.email).toLowerCase()
+      );
 
     const item = document.createElement("div");
     item.className = mine
@@ -47,8 +103,15 @@ function renderChat() {
     const time = document.createElement("div");
     time.className = "chat-time";
 
-    const date = new Date(message.createdAt);
-    if (!Number.isNaN(date.getTime())) {
+    let date = null;
+
+    if (message.createdAt && message.createdAt.toDate) {
+      date = message.createdAt.toDate();
+    } else if (message.createdAt) {
+      date = new Date(message.createdAt);
+    }
+
+    if (date && !Number.isNaN(date.getTime())) {
       time.textContent = date.toLocaleString("ko-KR");
     }
 
@@ -60,7 +123,7 @@ function renderChat() {
 }
 
 // 메시지 전송
-function sendChatMessage(event) {
+async function sendChatMessage(event) {
   event.preventDefault();
 
   const input = document.getElementById("chatInput");
@@ -71,37 +134,44 @@ function sendChatMessage(event) {
 
   const user = getData("cf_user", {}) || {};
 
-  const message = {
-    id: Date.now(),
-    name: user.name || "사용자",
-    email: user.email || "",
-    text: text.slice(0, 500),
-    createdAt: new Date().toISOString()
-  };
+  if (typeof firebase === "undefined") {
+    alert("Firebase 연결이 되지 않았습니다.");
+    return;
+  }
 
   try {
-    const messages = getChatMessages();
-    messages.push(message);
+    const auth = firebase.auth();
 
-    saveData(CHAT_KEY, messages.slice(-300));
+    // Firebase 로그인 확인
+    if (!auth.currentUser) {
+      await auth.signInAnonymously();
+    }
+
+    const firebaseUser = auth.currentUser;
+
+    if (!firebaseUser) {
+      throw new Error("Firebase 로그인이 완료되지 않았습니다.");
+    }
+
+    // Firestore에 메시지 저장
+    await firebase.firestore()
+      .collection("chatMessages")
+      .add({
+        uid: firebaseUser.uid,
+        name: String(user.name || "사용자").slice(0, 40),
+        email: String(user.email || ""),
+        text: text.slice(0, 500),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
 
     input.value = "";
-    renderChat();
     input.focus();
 
   } catch (error) {
-    alert("메시지 저장에 실패했습니다.");
-    console.error(error);
+    console.error("메시지 전송 오류:", error);
+    alert("메시지 전송에 실패했습니다. 인터넷과 Firebase 설정을 확인해 주세요.");
   }
 }
 
-// 다른 탭의 메시지 변경 감지
-window.addEventListener("storage", function(event) {
-  if (event.key === CHAT_KEY) {
-    const chat = document.getElementById("chat");
-
-    if (chat && !chat.classList.contains("hidden")) {
-      renderChat();
-    }
-  }
-});
+// 채팅 파일이 로드되면 Firebase 채팅 시작
+startFirebaseChat();
