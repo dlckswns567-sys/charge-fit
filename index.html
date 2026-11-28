@@ -281,13 +281,50 @@
     </div>
   </section>
 
+<!-- 충전톡 채팅 화면 -->
+<section id="chat" class="screen hidden">
+
+  <header class="page-header">
+    <button class="back" onclick="showScreen('home')">←</button>
+    <h2>💬 충전톡</h2>
+  </header>
+
+  <div class="chat-room-card">
+    <div class="chat-room-icon">⚡</div>
+    <div>
+      <strong>CHARGE FIT 충전톡</strong>
+      <p>전기차 이용자 소통 공간</p>
+    </div>
+  </div>
+
+  <div class="chat-notice">
+    충전 정보와 이야기를 나눠보세요.
+  </div>
+
+  <div id="chatMessages" class="chat-messages">
+  </div>
+
+  <form class="chat-composer" onsubmit="sendChatMessage(event)">
+    <input
+      id="chatInput"
+      type="text"
+      placeholder="메시지를 입력하세요."
+      maxlength="500"
+      required
+    >
+    <button type="submit">전송</button>
+  </form>
+
+</section>
+
   <!-- 하단 메뉴 -->
   <nav id="bottomNav" class="bottom-nav hidden">
-    <button onclick="showScreen('home')">🏠<span>홈</span></button>
-    <button onclick="showScreen('stations')">📍<span>충전소</span></button>
-    <button onclick="showScreen('analytics')">📊<span>분석</span></button>
-    <button onclick="showScreen('mypage')">👤<span>마이</span></button>
-  </nav>
+  <button onclick="showScreen('home')">🏠<span>홈</span></button>
+  <button onclick="showScreen('stations')">📍<span>충전소</span></button>
+  <button onclick="showScreen('chat')">💬<span>채팅</span></button>
+  <button onclick="showScreen('analytics')">📊<span>분석</span></button>
+  <button onclick="showScreen('mypage')">👤<span>마이</span></button>
+</nav>
 
 </div>
 
