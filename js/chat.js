@@ -1,4 +1,3 @@
-<CodeBlock language="javascript" editable>
 // ==================================
 // CHARGE FIT 충전톡
 // ==================================
