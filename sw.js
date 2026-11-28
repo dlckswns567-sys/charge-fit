@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "charge-fit-v1";
+const CACHE_NAME = "charge-fit-v2";
 
 const FILES = [
   "./",
@@ -8,6 +8,7 @@ const FILES = [
   "./css/common.css",
   "./css/app.css",
   "./js/app.js",
+  "./js/chat.js",
   "./js/auth.js",
   "./js/vehicle.js",
   "./js/station.js",
