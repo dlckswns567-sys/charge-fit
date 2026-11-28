@@ -1,0 +1,87 @@
+
+const stations = [
+  {
+    id: 1,
+    name: "팔용동 충전소 A",
+    area: "팔용동",
+    type: "급속",
+    power: 100,
+    utilization: 40,
+    waiting: 0,
+    moving: 3,
+    chargers: 4,
+    available: true,
+    lat: 35.2340,
+    lng: 128.6100
+  },
+  {
+    id: 2,
+    name: "팔용동 충전소 B",
+    area: "팔용동",
+    type: "완속",
+    power: 7,
+    utilization: 80,
+    waiting: 2,
+    moving: 2,
+    chargers: 4,
+    available: true,
+    lat: 35.2310,
+    lng: 128.6150
+  },
+  {
+    id: 3,
+    name: "중앙동 충전소 A",
+    area: "중앙동",
+    type: "급속",
+    power: 100,
+    utilization: 90,
+    waiting: 3,
+    moving: 3,
+    chargers: 4,
+    available: true,
+    lat: 35.2210,
+    lng: 128.6810
+  },
+  {
+    id: 4,
+    name: "중앙동 충전소 B",
+    area: "중앙동",
+    type: "완속",
+    power: 7,
+    utilization: 35,
+    waiting: 0,
+    moving: 5,
+    chargers: 4,
+    available: true,
+    lat: 35.2180,
+    lng: 128.6760
+  },
+  {
+    id: 5,
+    name: "석동 충전소 A",
+    area: "석동",
+    type: "급속",
+    power: 100,
+    utilization: 85,
+    waiting: 2,
+    moving: 4,
+    chargers: 4,
+    available: true,
+    lat: 35.1530,
+    lng: 128.7040
+  },
+  {
+    id: 6,
+    name: "석동 충전소 B",
+    area: "석동",
+    type: "완속",
+    power: 7,
+    utilization: 35,
+    waiting: 0,
+    moving: 3,
+    chargers: 4,
+    available: true,
+    lat: 35.1500,
+    lng: 128.7090
+  }
+];
