@@ -17,7 +17,8 @@ function showScreen(screenId) {
   if (screenId === "analytics") renderAnalytics();
   if (screenId === "history") renderHistory();
   if (screenId === "mypage") updateMyPage();
-
+  if (screenId === "chat") renderChat();
+  
   window.scrollTo(0, 0);
 }
 
