@@ -1,0 +1,64 @@
+
+#recommendationList {
+  padding-bottom: 20px;
+}
+
+.result-card.best {
+  border: 2px solid #16a878;
+}
+
+.best-label {
+  display: inline-block;
+  color: #087b56;
+  background: #e9f8f1;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.metric {
+  background: #f4f7f6;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.metric small {
+  display: block;
+  color: #849398;
+}
+
+.metric strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 18px;
+}
+
+#simulationContent {
+  margin-top: 18px;
+}
+
+#simulationContent table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+#simulationContent td,
+#simulationContent th {
+  padding: 10px 5px;
+  border-bottom: 1px solid #e6ece9;
+  text-align: center;
+}
+
+#simulationContent th {
+  background: #e9f8f1;
+}
