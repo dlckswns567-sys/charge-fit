@@ -1,1 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b35">
+<title>CHARGE FIT</title>
 <link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./css/common.css">
+<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- 시작 화면 -->
+  <section id="welcome" class="screen welcome">
+    <div class="logo">⚡</div>
+    <h1>CHARGE FIT</h1>
+    <p>나에게 가장 적합한 전기차 충전소</p>
+    <div class="welcome-bottom">
+      <button class="primary" onclick="showScreen('login')">로그인</button>
+      <button class="secondary" onclick="showScreen('signup')">회원가입</button>
+      <p class="muted">스마트한 충전, 편리한 이동</p>
+    </div>
+  </section>
+
+  <!-- 로그인 -->
+  <section id="login" class="screen auth hidden">
+    <button class="back" onclick="showScreen('welcome')">← 뒤로</button>
+    <h2>다시 만나서 반가워요!</h2>
+    <p>CHARGE FIT에 로그인하세요.</p>
+    <form onsubmit="login(event)">
+      <label>이메일</label>
+      <input id="loginEmail" type="email" placeholder="이메일 입력" required>
+      <label>비밀번호</label>
+      <input id="loginPassword" type="password" placeholder="비밀번호 입력" required>
+      <button class="primary full">로그인</button>
+    </form>
+    <button class="text-button" onclick="showScreen('reset')">비밀번호를 잊으셨나요?</button>
+    <p>계정이 없으신가요? <a onclick="showScreen('signup')">회원가입</a></p>
+    <p id="loginMessage" class="message"></p>
+  </section>
+
+  <!-- 회원가입 -->
+  <section id="signup" class="screen auth hidden">
+    <button class="back" onclick="showScreen('welcome')">← 뒤로</button>
+    <h2>회원가입</h2>
+    <p>CHARGE FIT을 시작해 보세요.</p>
+    <form onsubmit="signup(event)">
+      <label>이름</label>
+      <input id="signupName" placeholder="이름 입력" required>
+      <label>이메일</label>
+      <input id="signupEmail" type="email" placeholder="이메일 입력" required>
+      <label>비밀번호</label>
+      <input id="signupPassword" type="password" minlength="8" placeholder="8자 이상" required>
+      <label>비밀번호 확인</label>
+      <input id="signupConfirm" type="password" minlength="8" placeholder="비밀번호 다시 입력" required>
+      <label class="terms">
+        <input type="checkbox" id="terms" required>
+        서비스 이용약관 및 개인정보 처리방침에 동의합니다.
+      </label>
+      <button class="primary full">회원가입</button>
+    </form>
+    <p id="signupMessage" class="message"></p>
+  </section>
+
+  <!-- 비밀번호 재설정 -->
+  <section id="reset" class="screen auth hidden">
+    <button class="back" onclick="showScreen('login')">← 뒤로</button>
+    <h2>비밀번호 찾기</h2>
+    <p>가입한 이메일을 입력하세요.</p>
+    <form onsubmit="resetPassword(event)">
+      <input id="resetEmail" type="email" placeholder="이메일 주소" required>
+      <button class="primary full">재설정 안내</button>
+    </form>
+    <p id="resetMessage" class="message"></p>
+  </section>
+
+  <!-- 메인 홈 -->
+  <section id="home" class="screen hidden">
+    <header class="topbar">
+      <div>
+        <small>전기차 충전의 새로운 기준</small>
+        <h2>CHARGE FIT ⚡</h2>
+      </div>
+      <button class="profile-button" onclick="showScreen('mypage')">👤</button>
+    </header>
+
+    <div class="welcome-card">
+      <p>안녕하세요, <b id="homeName">사용자</b>님!</p>
+      <h2>오늘 충전은<br>더 스마트하게.</h2>
+      <p>내 차량과 체류 시간에 맞는 충전소를 찾아보세요.</p>
+    </div>
+
+    <div class="section-title">
+      <h3>내 차량 충전 정보</h3>
+      <button onclick="showScreen('vehicle')">수정 →</button>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <span>현재 SOC</span>
+        <strong id="homeSoc">30%</strong>
+      </div>
+      <div class="info-card">
+        <span>목표 SOC</span>
+        <strong id="homeTarget">80%</strong>
+      </div>
+      <div class="info-card">
+        <span>배터리 용량</span>
+        <strong id="homeBattery">60 kWh</strong>
+      </div>
+      <div class="info-card">
+        <span>차량</span>
+        <strong id="homeVehicle">미등록</strong>
+      </div>
+    </div>
+
+    <div class="section-title"><h3>충전소 추천받기</h3></div>
+    <div class="panel">
+      <label>현재 위치 또는 이용 거점</label>
+      <select id="homeArea">
+        <option value="팔용동">창원시 팔용동</option>
+        <option value="중앙동">창원시 중앙동</option>
+        <option value="석동">창원시 석동</option>
+      </select>
+
+      <label>현재 배터리 SOC (%)</label>
+      <input type="number" id="currentSOC" min="0" max="100" value="30">
+
+      <label>목표 충전 SOC (%)</label>
+      <input type="number" id="targetSOC" min="0" max="100" value="80">
+
+      <label>예상 체류 시간</label>
+      <select id="stayTime">
+        <option value="30">30분</option>
+        <option value="60" selected>1시간</option>
+        <option value="90">1시간 30분</option>
+        <option value="120">2시간</option>
+        <option value="180">3시간</option>
+        <option value="240">4시간</option>
+      </select>
+
+      <label>충전 예정 시간대</label>
+      <select id="timeSlot">
+        <option value="night">00~03시</option>
+        <option value="morning">03~10시</option>
+        <option value="day" selected>10~15시</option>
+        <option value="afternoon">15~18시</option>
+        <option value="evening">18~23시</option>
+        <option value="late">23~24시</option>
+      </select>
+
+      <button class="primary full" onclick="recommendStations()">최적 충전소 추천하기 →</button>
+    </div>
+
+    <div class="section-title"><h3>주요 서비스</h3></div>
+    <div class="quick-grid">
+      <button onclick="showScreen('stations')">📍<span>충전소 찾기</span></button>
+      <button onclick="showScreen('analytics')">📊<span>충전 분석</span></button>
+      <button onclick="showScreen('vehicle')">🚗<span>차량 등록</span></button>
+      <button onclick="showScreen('history')">📋<span>추천 기록</span></button>
+    </div>
+  </section>
+
+  <!-- 차량 등록 -->
+  <section id="vehicle" class="screen hidden">
+    <header class="page-header">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h2>내 차량 관리</h2>
+    </header>
+    <div class="panel">
+      <label>차량 제조사</label>
+      <input id="vehicleBrand" placeholder="예: 현대자동차">
+      <label>차량 모델</label>
+      <input id="vehicleModel" placeholder="예: 아이오닉 5">
+      <label>배터리 용량 (kWh)</label>
+      <input id="batteryCapacity" type="number" min="1" value="60">
+      <label>차량 최대 충전 수용 출력 (kW)</label>
+      <input id="maxPower" type="number" min="1" value="100">
+      <label>현재 SOC (%)</label>
+      <input id="vehicleSOC" type="number" min="0" max="100" value="30">
+      <label>기본 목표 SOC (%)</label>
+      <input id="vehicleTarget" type="number" min="0" max="100" value="80">
+      <button class="primary full" onclick="saveVehicle()">차량 정보 저장</button>
+      <p id="vehicleMessage" class="message"></p>
+    </div>
+  </section>
+
+  <!-- 충전소 목록 -->
+  <section id="stations" class="screen hidden">
+    <header class="page-header">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h2>충전소 찾기</h2>
+    </header>
+    <div class="panel">
+      <label>지역 선택</label>
+      <select id="stationArea" onchange="renderStations()">
+        <option value="전체">전체 거점</option>
+        <option value="팔용동">팔용동</option>
+        <option value="중앙동">중앙동</option>
+        <option value="석동">석동</option>
+      </select>
+      <label>충전기 종류</label>
+      <select id="chargerFilter" onchange="renderStations()">
+        <option value="전체">전체</option>
+        <option value="급속">급속</option>
+        <option value="완속">완속</option>
+      </select>
+      <label>이용 가능 여부</label>
+      <select id="statusFilter" onchange="renderStations()">
+        <option value="전체">전체</option>
+        <option value="가능">이용 가능</option>
+      </select>
+      <button class="secondary full" onclick="getMyLocation()">📍 내 위치 확인</button>
+    </div>
+    <div id="map"></div>
+    <div id="stationList"></div>
+  </section>
+
+  <!-- 추천 결과 -->
+  <section id="results" class="screen hidden">
+    <header class="page-header">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h2>충전소 추천 결과</h2>
+    </header>
+    <div id="recommendationList"></div>
+  </section>
+
+  <!-- 충전 분석 -->
+  <section id="analytics" class="screen hidden">
+    <header class="page-header">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h2>충전 수요 분석</h2>
+    </header>
+    <div class="panel">
+      <h3>거점별 시간대 가동률</h3>
+      <label>시간대</label>
+      <select id="analysisSlot" onchange="renderAnalytics()">
+        <option value="night">00~03시</option>
+        <option value="day">10~15시</option>
+        <option value="evening" selected>18~23시</option>
+      </select>
+      <div id="analyticsContent"></div>
+    </div>
+    <div class="panel">
+      <h3>수요 분산 시뮬레이션</h3>
+      <p>충전 수요를 주변 거점으로 분산했을 때의 예상 가동률을 비교합니다.</p>
+      <button class="primary full" onclick="runSimulation()">분산 시뮬레이션 실행</button>
+      <div id="simulationContent"></div>
+    </div>
+  </section>
+
+  <!-- 추천 기록 -->
+  <section id="history" class="screen hidden">
+    <header class="page-header">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h2>추천 기록</h2>
+    </header>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- 마이페이지 -->
+  <section id="mypage" class="screen hidden">
+    <header class="page-header">
+      <button class="back" onclick="showScreen('home')">←</button>
+      <h2>마이페이지</h2>
+    </header>
+    <div class="panel">
+      <div class="avatar">👤</div>
+      <h3 id="myName">사용자</h3>
+      <p id="myEmail"></p>
+      <button class="secondary full" onclick="showScreen('vehicle')">내 차량 관리</button>
+      <button class="secondary full" onclick="showScreen('history')">추천 기록</button>
+      <button class="secondary full" onclick="showScreen('stations')">충전소 조회</button>
+      <button class="secondary full" onclick="logout()">로그아웃</button>
+      <button class="danger full" onclick="deleteAccount()">회원 탈퇴</button>
+    </div>
+  </section>
+
+  <!-- 하단 메뉴 -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button onclick="showScreen('home')">🏠<span>홈</span></button>
+    <button onclick="showScreen('stations')">📍<span>충전소</span></button>
+    <button onclick="showScreen('analytics')">📊<span>분석</span></button>
+    <button onclick="showScreen('mypage')">👤<span>마이</span></button>
+  </nav>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="./js/app.js"></script>
+<script src="./js/auth.js"></script>
+<script src="./js/vehicle.js"></script>
+<script src="./js/station.js"></script>
+<script src="./js/recommendation.js"></script>
+<script src="./js/analytics.js"></script>
+</body>
+</html>
