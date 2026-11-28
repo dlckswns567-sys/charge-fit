@@ -12,6 +12,7 @@ function showScreen(screenId) {
   );
 
   if (screenId === "home") updateHome();
+  if (screenId === "vehicle") loadVehicle();
   if (screenId === "stations") renderStations();
   if (screenId === "analytics") renderAnalytics();
   if (screenId === "history") renderHistory();
