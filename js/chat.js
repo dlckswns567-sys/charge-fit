@@ -1,45 +1,47 @@
-
+<CodeBlock language="javascript" editable>
+// ==================================
 // CHARGE FIT 충전톡
-const CHAT_STORAGE_KEY = "cf_chat_messages";
+// ==================================
 
-// 메시지 불러오기
-function readChatMessages() {
-  const messages = getData(CHAT_STORAGE_KEY, []);
+const CHAT_KEY = "cf_chat_messages";
+
+// 저장된 채팅 불러오기
+function getChatMessages() {
+  const messages = getData(CHAT_KEY, []);
   return Array.isArray(messages) ? messages : [];
 }
 
 // 채팅 화면 출력
 function renderChat() {
-  const container = document.getElementById("chatMessages");
-  if (!container) return;
+  const box = document.getElementById("chatMessages");
 
-  const messages = readChatMessages();
+  if (!box) return;
+
   const user = getData("cf_user", {}) || {};
-  const currentEmail = String(user.email || "").toLowerCase();
+  const messages = getChatMessages();
 
-  if (!messages.length) {
-    container.innerHTML =
-      '<div class="chat-empty">아직 대화가 없습니다.<br>첫 메시지를 남겨보세요! 👋</div>';
+  box.replaceChildren();
+
+  if (messages.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "chat-empty";
+    empty.textContent = "아직 메시지가 없습니다. 첫 인사를 남겨보세요! 👋";
+    box.appendChild(empty);
     return;
   }
 
-  container.replaceChildren();
-
   messages.forEach(message => {
-    if (!message || typeof message.text !== "string") return;
-
-    const mine =
-      String(message.email || "").toLowerCase() === currentEmail;
+    const isMine =
+      String(message.email || "") === String(user.email || "");
 
     const item = document.createElement("div");
-    item.className = `chat-message${mine ? " mine" : ""}`;
+    item.className = isMine
+      ? "chat-message mine"
+      : "chat-message";
 
-    if (!mine) {
-      const sender = document.createElement("div");
-      sender.className = "chat-sender";
-      sender.textContent = message.name || "사용자";
-      item.appendChild(sender);
-    }
+    const name = document.createElement("div");
+    name.className = "chat-sender";
+    name.textContent = message.name || "사용자";
 
     const bubble = document.createElement("div");
     bubble.className = "chat-bubble";
@@ -59,14 +61,17 @@ function renderChat() {
           minute: "2-digit"
         });
 
-    item.append(bubble, time);
-    container.appendChild(item);
+    item.appendChild(name);
+    item.appendChild(bubble);
+    item.appendChild(time);
+
+    box.appendChild(item);
   });
 
-  container.scrollTop = container.scrollHeight;
+  box.scrollTop = box.scrollHeight;
 }
 
-// 메시지 보내기
+// 메시지 전송
 function sendChatMessage(event) {
   event.preventDefault();
 
@@ -76,34 +81,32 @@ function sendChatMessage(event) {
   if (!text) return;
 
   const user = getData("cf_user", {}) || {};
-  const messages = readChatMessages();
 
-  messages.push({
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  const message = {
+    id: Date.now(),
     name: user.name || "사용자",
     email: user.email || "",
     text: text.slice(0, 500),
     createdAt: new Date().toISOString()
-  });
+  };
+
+  const messages = getChatMessages();
+
+  messages.push(message);
 
   try {
-    saveData(CHAT_STORAGE_KEY, messages.slice(-300));
-
+    saveData(CHAT_KEY, messages.slice(-300));
     input.value = "";
     renderChat();
     input.focus();
   } catch (error) {
-    alert("메시지를 저장하지 못했습니다.");
+    alert("메시지 저장에 실패했습니다.");
   }
 }
 
-// 다른 브라우저 탭과 동기화
-window.addEventListener("storage", event => {
-  if (
-    event.key === CHAT_STORAGE_KEY &&
-    !document.getElementById("chat")
-      ?.classList.contains("hidden")
-  ) {
+// 다른 브라우저 탭에서 메시지가 변경되면 갱신
+window.addEventListener("storage", function(event) {
+  if (event.key === CHAT_KEY) {
     renderChat();
   }
 });
